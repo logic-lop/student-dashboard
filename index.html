@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Performance Prediction Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation"></script>
+    <!-- Mermaid -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- CSS -->
+    <link rel="stylesheet" href="styles.css?v=2">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i data-lucide="brain-circuit" class="logo-icon"></i>
+                <h2>EduPredict ML</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-target="dashboard-view"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+                <a href="#" class="nav-item" data-target="dataset-view"><i data-lucide="file-text"></i> Dataset Info</a>
+                <a href="#" class="nav-item" data-target="models-view"><i data-lucide="cpu"></i> Models</a>
+                <a href="#" class="nav-item" data-target="settings-view"><i data-lucide="settings"></i> Settings</a>
+            </nav>
+            <div class="sidebar-footer">
+                <p>UCI Math Course</p>
+                <p class="subtext">395 Samples | Binary Classification</p>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-titles">
+                    <h1>Student Performance Prediction</h1>
+                    <p>Predicting final grade outcome (G3 &ge; 10)</p>
+                </div>
+            </header>
+
+            <div id="dashboard-view" class="view-content active">
+                <!-- Section 1: KPI Cards -->
+            <section class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-icon-wrapper teal"><i data-lucide="users"></i></div>
+                    <div class="kpi-info">
+                        <p class="kpi-label">Total Students</p>
+                        <h3 class="kpi-value">395</h3>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon-wrapper orange"><i data-lucide="database"></i></div>
+                    <div class="kpi-info">
+                        <p class="kpi-label">Features Used</p>
+                        <h3 class="kpi-value">38+</h3>
+                    </div>
+                </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon-wrapper teal"><i data-lucide="target"></i></div>
+                        <div class="kpi-info">
+                            <p class="kpi-label">Best Accuracy</p>
+                            <h3 class="kpi-value" id="top-accuracy-kpi">91.1%</h3>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon-wrapper orange"><i data-lucide="activity"></i></div>
+                        <div class="kpi-info">
+                            <p class="kpi-label">Best ROC-AUC</p>
+                            <h3 class="kpi-value" id="top-roc-kpi">0.969</h3>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="middle-grid">
+                    <!-- Section 2: Model Comparison Chart -->
+                    <div class="card comparison-card">
+                        <h2 class="card-title">Comparative Performance Portfolio</h2>
+                        <div class="chart-container">
+                            <canvas id="modelComparisonChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Stacking Ensemble Diagram -->
+                    <div class="card architecture-card">
+                        <h2 class="card-title">Stacking Architecture (12 Models)</h2>
+                        <div class="mermaid-container">
+                            <pre class="mermaid" id="stackingDiagram">
+graph TD
+classDef baseL fill:#00d4aa22,stroke:#00d4aa,stroke-width:1px,color:#bcc0d0;
+classDef metaL fill:#ff6b3522,stroke:#ff6b35,stroke-width:2px,color:#fff;
+classDef dataNode fill:none,stroke:none,color:#8e92a4;
+
+Data[Feature Vectors]:::dataNode --> L1
+
+subgraph L1 [Layer 1: Base Tier (12 Units)]
+    LGBM[LightGBM]:::baseL
+    XGB[XGBoost]:::baseL
+    XGBO[XGB Optimized]:::baseL
+    GB[GradBoost]:::baseL
+    RF[RandomForest]:::baseL
+    ET[ExtraTrees]:::baseL
+    DT[DecisionTree]:::baseL
+    LR[Logistic]:::baseL
+    SVC[SVC]:::baseL
+    KNN[KNN]:::baseL
+    SI[Stack Improved]:::baseL
+    SO[Stack Optimized]:::baseL
+end
+
+L1 --> L2
+
+subgraph L2 [Layer 2: Meta-Inference Layer]
+    Meta["LogisticRegressionCV<br>(Stacked Predictors)"]:::metaL
+end
+
+L2 --> Out[Student Academic Outcome]:::dataNode
+                            </pre>
+                        </div>
+                    </div>
+                </div>
+
+            <div class="bottom-grid">
+                <!-- Section 4: Metrics Breakdown -->
+                <div class="card metrics-card">
+                    <h2 class="card-title">Ensemble Metrics Breakdown</h2>
+                    <div class="chart-container">
+                        <canvas id="metricsBreakdownChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Section 5: Feature Engineering -->
+                <div class="card features-card">
+                    <h2 class="card-title">Top Engineered Features</h2>
+                    <div class="feature-list">
+                        <div class="feature-item">
+                            <i data-lucide="plus-circle" class="feature-icon teal"></i>
+                            <div class="feature-text">
+                                <h4>G1&times;G2 Interaction</h4>
+                                <p>Multiplicative synergy of prior grades</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <i data-lucide="trending-up" class="feature-icon orange"></i>
+                            <div class="feature-text">
+                                <h4>Grade Trend</h4>
+                                <p>(G2 &minus; G1) tracking performance trajectory</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <i data-lucide="sigma" class="feature-icon teal"></i>
+                            <div class="feature-text">
+                                <h4>G1+G2 Mean</h4>
+                                <p>Overall average of continuous assessments</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <i data-lucide="calendar-off" class="feature-icon orange"></i>
+                            <div class="feature-text">
+                                <h4>High Absence Flag</h4>
+                                <p>Binary flag for top 15% absentees</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <i data-lucide="heart-pulse" class="feature-icon teal"></i>
+                            <div class="feature-text">
+                                <h4>Study&times;Health</h4>
+                                <p>Study time modulated by health status</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <i data-lucide="graduation-cap" class="feature-icon orange"></i>
+                            <div class="feature-text">
+                                <h4>Parent Education Sum</h4>
+                                <p>Medu + Fedu combined metric</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 6: Class Distribution -->
+                <div class="card distribution-card">
+                    <h2 class="card-title">Class Distribution</h2>
+                    <div class="chart-container" style="position: relative; height:200px; width:100%; display:flex; justify-content:center;">
+                        <canvas id="classDistributionChart"></canvas>
+                    </div>
+                    <div class="distribution-labels">
+                        <div class="dist-label"><span class="dot pass"></span> Pass (G3 &ge; 10): 265 (67%)</div>
+                        <div class="dist-label"><span class="dot fail"></span> Fail (G3 &lt; 10): 130 (33%)</div>
+                    </div>
+                </div>
+            </div>
+            <!-- End of dashboard-view -->
+            </div>
+            
+            <div id="dataset-view" class="view-content">
+                <h2 class="card-title" style="margin-top: 10px;">The Dataset Journey</h2>
+                
+                <div class="card" style="margin-bottom: 20px;">
+                    <h3 style="color: var(--accent-teal); margin-bottom: 15px; font-size: 1.1rem;">Datasets Evaluated</h3>
+                    <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 15px;">
+                        Before arriving at our final selection, we evaluated several other educational datasets for this dashboard:
+                    </p>
+                    <ul style="color: var(--text-secondary); line-height: 1.6; margin-left: 20px; margin-bottom: 10px;">
+                        <li style="margin-bottom: 8px;"><strong>1. Kaggle Student Alcohol Consumption:</strong> Offered engaging social metrics but lacked rigorous longitudinal academic tracking.</li>
+                        <li style="margin-bottom: 8px;"><strong>2. E-learning Behavior Dataset:</strong> Excellent for analyzing digital interaction, but less relevant for foundational subject mastery.</li>
+                        <li style="margin-bottom: 8px;"><strong>3. High School Pass/Fail Log:</strong> Sample size was too restricted (120 students) and omitted crucial socioeconomic indicators.</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h3 style="color: var(--accent-orange); margin-bottom: 15px; font-size: 1.1rem;">The Final Choice: UCI Mathematics Course</h3>
+                    <p style="color: var(--text-secondary); line-height: 1.6;">
+                        We selected the <strong>Student Performance Dataset</strong> from the UCI Machine Learning Repository because it provides an incredibly rich balance of academic history, school support, family demographics, and health data.
+                        <br><br>
+                        <strong>Subject Domain:</strong> Mathematics (Secondary School in Portugal)<br>
+                        <strong>Number of Instances:</strong> 395 Dedicated Students<br>
+                        <strong>Feature Space:</strong> 33 Original + 5 Engineered Interaction Features<br>
+                        <strong>Target Variable:</strong> G3 (Final Grade) &ge; 10 &rarr; Pass/Fail Binary Classification<br>
+                    </p>
+                </div>
+            </div>
+
+            <div id="models-view" class="view-content">
+                <h2 class="card-title" style="margin-top: 10px;">The Modeling Arsenal</h2>
+                <div class="kpi-grid">
+                    <div class="card">
+                        <h4 style="margin-bottom: 15px; color: var(--accent-teal); font-size: 1.05rem;">1. Baseline Classifiers</h4>
+                        <ul id="baseline-list" style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6; padding-left: 15px;">
+                            <!-- Will be populated by JS -->
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <h4 style="margin-bottom: 15px; color: var(--accent-orange); font-size: 1.05rem;">2. Tree-based Ensembles</h4>
+                        <ul id="ensemble-list" style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6; padding-left: 15px;">
+                            <!-- Will be populated by JS -->
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <h4 style="margin-bottom: 15px; color: var(--text-primary); font-size: 1.05rem;">3. Meta-Architectures</h4>
+                        <ul id="meta-list" style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6; padding-left: 15px;">
+                            <!-- Will be populated by JS -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div id="settings-view" class="view-content">
+                <h2 class="card-title" style="margin-top: 10px;">Dashboard Configuration</h2>
+                
+                <div class="card" style="margin-bottom: 20px;">
+                    <h3 style="margin-bottom: 15px; font-size: 1.05rem; font-weight: 600;">Display Preferences</h3>
+                    <div style="display: flex; flex-direction: column; gap: 15px;">
+                        <label style="display: flex; align-items: center; gap: 12px; cursor: pointer; color: var(--text-secondary);">
+                            <input type="checkbox" checked style="accent-color: var(--accent-teal); width: 16px; height: 16px; cursor: pointer;">
+                            <span>Enable Smooth Interface Transitions</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 12px; cursor: pointer; color: var(--text-secondary);">
+                            <input type="checkbox" checked style="accent-color: var(--accent-teal); width: 16px; height: 16px; cursor: pointer;">
+                            <span>Dark Mode Aesthetic Strategy (System Protocol)</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 12px; cursor: pointer; color: var(--text-secondary);">
+                            <input type="checkbox" style="accent-color: var(--accent-teal); width: 16px; height: 16px; cursor: pointer;">
+                            <span>Auto-refresh real-time telemetrics (Every 5 mins)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 style="margin-bottom: 10px; font-size: 1.05rem; font-weight: 600;">Data Export & Sync</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 0.9rem; line-height: 1.5;">Compile a summarized PDF report representing the current prediction pipeline, or easily download the fully-engineered dataset into a CSV file format.</p>
+                    <div style="display: flex; gap: 15px;">
+                        <button style="padding: 10px 20px; background: var(--accent-teal); color: #000; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s;">Export Report (PDF)</button>
+                        <button style="padding: 10px 20px; background: transparent; border: 1px solid var(--accent-teal); color: var(--accent-teal); border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s;">Download Data (.CSV)</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="app.js?v=2"></script>
+</body>
+</html>
